@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>PIXEL SPACE GAME - ULTIMATE</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            background-color: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            /* 1. 이미지와 같은 진지한 궁서체 설정 */
+            font-family: 'Gungsuh', '궁서', serif;
+            color: #7FE5FF;
+        }
+
+        /* 3. 대칭되고 깔끔한 픽셀 말풍선 */
+        #speech-bubble {
+            position: relative;
+            width: 550px;
+            min-height: 160px;
+            background-color: #000;
+            border: 4px solid #7FE5FF;
+            padding: 40px;
+            display: none;
+            margin-bottom: 70px;
+            box-sizing: border-box;
+            /* 픽셀 느낌의 이중 테두리 효과 */
+            outline: 4px solid #000;
+            box-shadow: 0 0 0 4px #7FE5FF;
+            z-index: 10;
+        }
+
+        /* 말풍선 꼬리 - 중앙 대칭 픽셀형 */
+        #speech-bubble::after {
+            content: "";
+            position: absolute;
+            bottom: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 32px;
+            height: 20px;
+            background: #000;
+            /* 픽셀 계단 모양 구현 */
+            clip-path: polygon(0% 0%, 100% 0%, 100% 30%, 80% 30%, 80% 60%, 60% 60%, 60% 100%, 40% 100%, 40% 60%, 20% 60%, 20% 30%, 0% 30%);
+            border: 4px solid #7FE5FF;
+            border-top: none;
+        }
+
+        #question-text {
+            color: #7FE5FF;
+            font-size: 2rem;
+            line-height: 1.6;
+            text-align: center;
+            word-break: keep-all;
+            /* 궁서체 특유의 느낌 강조 */
+            letter-spacing: -1px;
+        }
+
+        /* 2. 별 버튼 - 이미지의 샤프한 별 모양 */
+        #star-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            outline: none;
+            z-index: 20;
+            filter: drop-shadow(0 0 15px #7FE5FF);
+        }
+
+        #star-btn:active { transform: scale(0.9); }
+
+        /* 픽셀 별똥별 */
+        .shooting-star {
+            position: absolute;
+            width: 100px;
+            height: 50px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 8' fill='%237FE5FF'%3E%3Crect x='14' y='3' width='2' height='2'/%3E%3Crect x='10' y='2' width='4' height='4'/%3E%3Crect x='6' y='3' width='4' height='2'/%3E%3Crect x='2' y='4' width='4' height='1'/%3E%3Crect x='0' y='5' width='2' height='1'/%3E%3C/svg%3E") no-repeat;
+            background-size: contain;
+            z-index: 5;
+        }
+
+        @keyframes move-star {
+            0% { transform: translate(500px, -500px) rotate(-45deg); opacity: 1; }
+            100% { transform: translate(-1500px, 1500px) rotate(-45deg); opacity: 0; }
+        }
+
+        /* 2. 디테일한 픽셀 행성들 */
+        .decor {
+            position: absolute;
+            pointer-events: none;
+            z-index: 1;
+            filter: drop-shadow(0 0 5px #7FE5FF);
+        }
+
+        @keyframes fade-decor {
+            0% { opacity: 0; transform: scale(0.5); }
+            20% { opacity: 1; transform: scale(1.1); }
+            100% { opacity: 0.4; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="speech-bubble">
+        <div id="question-text"></div>
+    </div>
+
+    <button id="star-btn" onclick="start()">
+        <svg width="130" height="130" viewBox="0 0 24 24" fill="#7FE5FF">
+            <path d="M12 .5l3.4 6.9 7.6 1.1-5.5 5.4 1.3 7.6-6.8-3.6-6.8 3.6 1.3-7.6-5.5-5.4 7.6-1.1L12 .5z"/>
+        </svg>
+    </button>
+
+    <script>
+        const questions = ["가장 좋아하는 찬양", "가장 인상 깊은 설교 한 편", "최근 읽은 성경 구절 중 가장 마음에 드는 한 구절", "최근 가장 뜨겁게 기도하고 있는 기도 제목", "치유받은 경험 한 가지. 없다면 어떤 부분을 치유받고 싶은지", "암송한 성경 한 구절", "가장 좋아하는 우리 교회 목사님 혹은 전도사님과 그 이유", "교회에서 가장 섬기고 싶은 부서", "청년부 수련회에서 기대되는 것", "교회에서 다른 친구들에 의해 감동받았던 경험", "예수님이 날 사랑하고 계시다는 것을 가장 크게 느낄 때", "교회에서 가장 기뻤던 순간", "성경 속 인물 중 누구와 가장 닮은 것 같나", "가장 좋아하는 성경 속 인물과 그 이유", "신앙적으로 닮고 싶은 롤모델", "힘든 순간을 이겨내는 나만의 비법이 있다면", "가장 인상깊었던 예언", "교회에서 생활하며 배운 것 중 가장 유익한 것", "가장 좋아하는 담임 목사님 저서", "교회에서 받아받던 선물 중 가장 인상깊은 것 (아직 없다면 받고 싶은 선물)", "예수님의 입장에서 내 어떤 부분이 가장 예뻐보일까", "가장 감사했던 순간", "교회에서 먹어본 밥 또는 간식 중 가장 맛있었던 것", "중고등부와 청년부의 가장 큰 차이점", "중고등부 시절로 단 하루 동안 돌아갈 수 있을 때 가장 먼저 할 일", "20년 중 가장 행복했던 해", "가장 고마웠던 친구와 그 이유", "친구들이 모르는 내 의외의 모습", "내가 지금의 전공을 선택한 이유", "지금까지 살면서 해본 가장 큰 효도", "지금 꼭 필요한 중보기도", "10분 동안 프레젠테이션을 하게 되었다. 이 상황에서 내가 고를 주제", "내가 가장 자신있는 과목", "하루 중 가장 행복한 시간", "예수님을 몇 살 때 만났는지", "가장 절실하게 기도해본 때", "무인도에 가지고 갈 세 가지 물건", "친구들에게 추천해 주고 싶은 여행지", "가장 축하받은 순간", "타임머신이 있다면 몇 살로 돌아가고 싶은가", "나의 가장 큰 장점", "나만이 가지고 있는 특징", "중고등부 수련회에서 가장 기억에 남는 것", "만약에 반쪽 찾기를 나갔다면 나를 어떻게 소개할 것인가", "부전공으로 하고 싶은 분야", "내가 가장 좋아하는 공간과 그 이유", "하루 중 가장 좋아하는 시간", "나를 한 가지 이모지로 표현 한다면", "가장 자신있는 집안일", "어떤 알바를 해봤었는지", "외출할 때 꼭 챙기는 것", "내 방에 있는 물건 중 가장 아끼는 것", "내 이름의 의미", "요즘 하고 있는 취미", "죽기 전에 꼭 이루고 싶은 로망 한가지", "버킷리스트 세 가지", "가장 재미있게 본 영화", "나만이 가지고 있는 습관 한 가지", "청년부에서 하고 싶은 활동", "1년 뒤 나에게 하고 싶은 말"];
+
+        // 2. 진짜 픽셀로 그린 행성들 (SVG 코드로 정교하게 작업)
+        const decorSvgs = [
+            // 반짝이는 큰 별
+            `<svg width="40" height="40" viewBox="0 0 10 10"><rect x="4" y="0" width="2" height="10" fill="%237FE5FF"/><rect x="0" y="4" width="10" height="2" fill="%237FE5FF"/></svg>`,
+            // 픽셀 토성
+            `<svg width="60" height="40" viewBox="0 0 20 12"><rect x="6" y="2" width="8" height="8" fill="%237FE5FF"/><rect x="0" y="5" width="20" height="2" fill="%237FE5FF"/><rect x="2" y="4" width="2" height="4" fill="%237FE5FF"/><rect x="16" y="4" width="2" height="4" fill="%237FE5FF"/></svg>`,
+            // 분화구가 있는 픽셀 행성
+            `<svg width="40" height="40" viewBox="0 0 10 10"><rect x="2" y="0" width="6" height="10" fill="%237FE5FF"/><rect x="0" y="2" width="10" height="6" fill="%237FE5FF"/><rect x="2" y="2" width="2" height="2" fill="black"/><rect x="6" y="5" width="2" height="2" fill="black"/></svg>`,
+            // 작은 픽셀 행성
+            `<svg width="25" height="25" viewBox="0 0 6 6"><rect x="1" y="0" width="4" height="6" fill="%237FE5FF"/><rect x="0" y="1" width="6" height="4" fill="%237FE5FF"/></svg>`
+        ];
+
+        function start() {
+            const bubble = document.getElementById('speech-bubble');
+            const qText = document.getElementById('question-text');
+            bubble.style.display = 'none';
+
+            // 별똥별 발사
+            const star = document.createElement('div');
+            star.className = 'shooting-star';
+            star.style.right = '0px';
+            star.style.top = '100px';
+            star.style.animation = 'move-star 0.7s ease-in forwards';
+            document.body.appendChild(star);
+
+            // 배경 장식 생성
+            for(let i=0; i<10; i++) {
+                setTimeout(() => {
+                    const d = document.createElement('div');
+                    d.className = 'decor';
+                    d.innerHTML = decodeURIComponent(decorSvgs[Math.floor(Math.random()*decorSvgs.length)]);
+                    d.style.left = Math.random()*85 + 'vw';
+                    d.style.top = Math.random()*85 + 'vh';
+                    d.style.animation = 'fade-decor 2s forwards';
+                    document.body.appendChild(d);
+                    setTimeout(() => d.remove(), 2500);
+                }, i * 100);
+            }
+
+            // 질문 등장
+            setTimeout(() => {
+                const rand = Math.floor(Math.random() * questions.length);
+                qText.innerText = questions[rand];
+                bubble.style.display = 'block';
+                star.remove();
+            }, 650);
+        }
+    </script>
+</body>
+</html>
